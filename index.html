@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#172b43"><meta name="application-name" content="درع المجتمع"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="درع المجتمع"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png">
+<meta name="theme-color" content="#172b43"><meta name="application-name" content="درع المجتمع"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="درع المجتمع"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <meta name="description" content="درع المجتمع - مبادرة مصرية مستقلة للتوعية المجتمعية والوقاية والإرشاد والوصول إلى جهات الدعم الرسمية.">
 <title>درع المجتمع | معًا لمجتمع أكثر أمانًا</title>
 <style>
@@ -674,7 +674,17 @@ if(installButton)installButton.addEventListener('click',async()=>{
  else if(window.matchMedia('(display-mode: standalone)').matches){alert('تطبيق درع المجتمع مثبت بالفعل.');}
  else {alert('للتثبيت: افتح الموقع من Chrome على أندرويد، ثم القائمة ⋮ ثم "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية". يجب نشر ملفات التطبيق على HTTPS.');}
 });
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+ window.addEventListener('load',()=>{
+   navigator.serviceWorker.register('./sw.js',{scope:'./'})
+     .then(()=>console.info('Community Shield PWA service worker ready'))
+     .catch(error=>console.warn('PWA service worker registration failed:',error));
+ });
+}
+window.addEventListener('appinstalled',()=>{
+ installPrompt=null;
+ if(installButton){installButton.textContent='✓ التطبيق مثبت';installButton.disabled=true;}
+});
 
 </script>
 </body>
