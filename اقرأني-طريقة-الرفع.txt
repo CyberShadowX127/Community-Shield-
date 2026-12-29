@@ -1,0 +1,26 @@
+درع المجتمع — حزمة PWA بالأيقونة التي أرسلتها
+================================================
+
+تم اعتماد صورة شعار "درع المجتمع" العربي (الصورة الثالثة) كأيقونة التطبيق الأساسية.
+وتوجد صور إضافية في assets للاستخدام داخل واجهة المنصة إذا رغبت.
+
+طريقة الرفع:
+1) افتح مستودع GitHub: Community-Shield-
+2) ارفع manifest.webmanifest و sw.js إلى جذر المستودع واستبدل النسخ السابقة.
+3) ارفع مجلد icons كاملاً إلى جذر المستودع.
+4) مجلد assets اختياري للصور الإضافية؛ لا حاجة لرفعه كي يعمل تثبيت PWA.
+5) اضغط Commit changes وانتظر نشر GitHub Pages.
+
+يجب أن تكون المسارات:
+manifest.webmanifest
+sw.js
+icons/icon-192.png
+icons/icon-512.png
+icons/icon-maskable-192.png
+icons/icon-maskable-512.png
+icons/apple-touch-icon.png
+icons/favicon-32x32.png
+icons/favicon-16x16.png
+
+لا ترفع index.html من هذه الحزمة ولا تستبدل الصفحة الحالية.
+هذه الحزمة PWA وليست APK. نجاح التثبيت يتطلب أيضاً أن يكون index.html مربوطاً بالـ manifest وأن يسجل sw.js بنجاح.

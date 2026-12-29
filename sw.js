@@ -1,64 +1,72 @@
-/* Community Shield PWA service worker — GitHub Pages project subpath safe */
-const VERSION = "community-shield-pwa-v1";
-const BASE = self.registration.scope;
-const CORE = [
-  BASE,
-  BASE + "index.html",
-  BASE + "manifest.webmanifest",
-  BASE + "icons/icon-192.png",
-  BASE + "icons/icon-512.png",
-  BASE + "icons/icon-maskable-192.png",
-  BASE + "icons/icon-maskable-512.png",
-  BASE + "icons/apple-touch-icon.png"
+/* Community Shield PWA Service Worker */
+const CACHE_NAME = "community-shield-pwa-v3";
+const BASE_URL = new URL("./", self.registration.scope);
+const CORE_FILES = [
+  BASE_URL.href,
+  new URL("index.html", BASE_URL).href,
+  new URL("manifest.webmanifest", BASE_URL).href,
+  new URL("icons/icon-192.png", BASE_URL).href,
+  new URL("icons/icon-512.png", BASE_URL).href,
+  new URL("icons/icon-maskable-192.png", BASE_URL).href,
+  new URL("icons/icon-maskable-512.png", BASE_URL).href,
+  new URL("icons/apple-touch-icon.png", BASE_URL).href
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(VERSION)
-      .then(cache => cache.addAll(CORE))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    for (const file of CORE_FILES) {
+      try { await cache.add(file); } catch (error) {
+        console.warn("Could not cache:", file, error);
+      }
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith("community-shield-pwa-") && key !== VERSION).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key =>
+      key.startsWith("community-shield-pwa-") && key !== CACHE_NAME
+    ).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
   const request = event.request;
+  if (request.method !== "GET") return;
+
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (!url.href.startsWith(BASE)) return;
+  if (url.origin !== self.location.origin || !url.href.startsWith(BASE_URL.href)) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).then(response => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
         if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(VERSION).then(cache => cache.put(request, copy));
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
         }
         return response;
-      }).catch(async () => {
-        return (await caches.match(request)) || (await caches.match(BASE + "index.html")) || Response.error();
-      })
-    );
+      } catch (error) {
+        return (await caches.match(request)) ||
+               (await caches.match(new URL("index.html", BASE_URL).href)) ||
+               Response.error();
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(VERSION).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  })());
 });
